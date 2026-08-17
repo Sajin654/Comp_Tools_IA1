@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATLAB Computational Tools — Interactive Quiz</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#fff; --text:#162033; --muted:#667085; --line:#e4e8ef;
+  --primary:#4f46e5; --primary2:#4338ca; --good:#15803d; --goodbg:#ecfdf3;
+  --bad:#b42318; --badbg:#fff1f0; --warning:#b54708; --warningbg:#fffaeb;
+  --shadow:0 18px 50px rgba(20,32,56,.10); --radius:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,#f7f9fc,#eef2ff);color:var(--text)}
+button{font:inherit}
+.app{min-height:100vh;padding:28px 16px 50px}
+.shell{max-width:1080px;margin:auto}
+.header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:18px}
+.brand h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:-.8px}
+.brand p{margin:7px 0 0;color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:rgba(255,255,255,.8);border:1px solid var(--line);padding:10px 14px;border-radius:14px;min-width:112px;text-align:center;box-shadow:0 5px 20px rgba(20,32,56,.05)}
+.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.stat strong{font-size:18px}
+.progress-wrap{background:var(--card);border:1px solid var(--line);padding:14px 16px;border-radius:16px;margin-bottom:18px;box-shadow:0 8px 28px rgba(20,32,56,.05)}
+.progress-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.progress{height:10px;background:#edf0f5;border-radius:999px;overflow:hidden}.progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--primary),#7c3aed);border-radius:999px;transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:#eef2ff;color:var(--primary2);font-weight:800;font-size:12px}
+.qtext{font-size:20px;line-height:1.55;font-weight:700;white-space:pre-wrap;margin-bottom:22px}
+.codeish{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#101828;color:#f8fafc;border-radius:14px;padding:15px 16px;white-space:pre-wrap;overflow:auto;font-size:14px;line-height:1.55;margin:-6px 0 20px}
+.options{display:grid;gap:12px}
+.option{width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:.18s ease;min-height:64px}
+.option:hover:not(:disabled){border-color:#a5b4fc;transform:translateY(-1px);box-shadow:0 8px 22px rgba(79,70,229,.10)}
+.option:focus-visible{outline:3px solid #c7d2fe;outline-offset:2px}
+.option:disabled{cursor:default}
+.letter{width:34px;height:34px;border-radius:10px;background:#f2f4f7;display:grid;place-items:center;font-weight:900;flex:0 0 34px}
+.option-text{white-space:pre-wrap;line-height:1.5;padding-top:4px}
+.option.correct{border-color:#86efac;background:var(--goodbg)}.option.correct .letter{background:#bbf7d0;color:#166534}
+.option.wrong{border-color:#fca5a5;background:var(--badbg)}.option.wrong .letter{background:#fecaca;color:#991b1b}
+.feedback{margin-top:20px;padding:17px 18px;border-radius:16px;border:1px solid var(--line);display:none}
+.feedback.show{display:block}.feedback.good{background:var(--goodbg);border-color:#bbf7d0}.feedback.bad{background:var(--badbg);border-color:#fecaca}.feedback.info{background:var(--warningbg);border-color:#fed7aa}
+.feedback-title{font-size:17px;font-weight:900;margin-bottom:7px}.feedback p{margin:5px 0;line-height:1.55}.feedback .explain{color:#344054}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.btn{border:0;border-radius:13px;padding:13px 18px;font-weight:800;cursor:pointer;transition:.18s ease}.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.secondary{background:#eef1f6;color:#344054}.btn.primary{background:var(--primary);color:#fff}.btn.primary:hover:not(:disabled){background:var(--primary2)}
+.navigator{margin-top:18px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:18px;padding:16px}
+.navigator h3{margin:0 0 12px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(15,1fr);gap:7px}
+.qnum{border:1px solid var(--line);background:#fff;border-radius:9px;height:34px;font-size:12px;font-weight:800;cursor:pointer}.qnum.current{border:2px solid var(--primary);color:var(--primary)}.qnum.correct{background:#dcfce7;border-color:#86efac;color:#166534}.qnum.wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b}.qnum.unavailable{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+.results{display:none;text-align:center}.results.show{display:block}.results h2{font-size:34px;margin:0 0 8px}.score-big{font-size:64px;font-weight:950;letter-spacing:-3px;margin:12px 0}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.result-box{border:1px solid var(--line);border-radius:16px;padding:18px}.result-box strong{display:block;font-size:25px}.result-box span{color:var(--muted);font-size:13px}
+.review{display:none;margin-top:20px}.review.show{display:block}.review-item{text-align:left;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:12px;background:#fff}.review-item h4{margin:0 0 8px}.review-item p{margin:6px 0;white-space:pre-wrap;line-height:1.45}
+.hidden{display:none!important}
+.shake{animation:shake .3s ease}@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+@media(max-width:760px){
+  .app{padding:18px 10px 35px}.header{flex-direction:column}.stats{justify-content:flex-start;width:100%}.stat{flex:1;min-width:0}.card{padding:20px}.qtext{font-size:18px}.grid{grid-template-columns:repeat(8,1fr)}.result-grid{grid-template-columns:1fr}.nav .btn{flex:1}.brand h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="app"><div class="shell">
+  <header class="header">
+    <div class="brand"><h1>MATLAB Computational Tools</h1><p>Interactive MCQ Practice • 121 Questions</p></div>
+    <div class="stats">
+      <div class="stat"><small>Question</small><strong id="qStat">1 / 121</strong></div>
+      <div class="stat"><small>Score</small><strong id="scoreStat">0</strong></div>
+      <div class="stat"><small>Accuracy</small><strong id="accStat">—</strong></div>
+    </div>
+  </header>
+
+  <div id="quizArea">
+    <div class="progress-wrap">
+      <div class="progress-row"><span id="progressText">0 / 121 questions answered</span><span id="progressPct">0%</span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <main class="card" id="questionCard">
+      <div class="qtop"><span class="badge" id="qBadge">Question 1</span><span id="statusBadge" class="badge">Unanswered</span></div>
+      <div class="qtext" id="qText"></div>
+      <pre class="codeish hidden" id="codeBlock"></pre>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav">
+        <button class="btn secondary" id="prevBtn">← Previous</button>
+        <button class="btn primary" id="nextBtn">Next →</button>
+      </div>
+    </main>
+
+    <section class="navigator">
+      <h3>Question Navigator</h3>
+      <div class="grid" id="navGrid"></div>
+    </section>
+  </div>
+
+  <section class="card results" id="results">
+    <div style="font-size:44px">🎉</div>
+    <h2>Quiz Completed!</h2>
+    <p style="color:var(--muted)">You completed all 121 numbered questions. Source-issue questions are shown separately and are not counted as correct/incorrect.</p>
+    <div class="score-big" id="finalScore">0 / 120</div>
+    <div class="result-grid">
+      <div class="result-box"><strong id="finalCorrect">0</strong><span>Correct</span></div>
+      <div class="result-box"><strong id="finalWrong">0</strong><span>Incorrect</span></div>
+      <div class="result-box"><strong id="finalAccuracy">0%</strong><span>Accuracy</span></div>
+    </div>
+    <p id="performance" style="font-weight:800"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+      <button class="btn primary" id="reviewBtn">Review Answers</button>
+      <button class="btn secondary" id="restartBtn">Restart Quiz</button>
+    </div>
+    <div class="review" id="review"></div>
+  </section>
+
+  <footer class="footer">MATLAB Computational Tools • Interactive Practice</footer>
+</div></div>
+
+<script>
+const questions = [{"id": 1, "question": "MATLAB stands for:", "options": ["Matrix Laboratory", "Math Language", "Machine Language", "Matrix Language"], "answers": [0], "explanation": "MATLAB is an abbreviation for Matrix Laboratory."}, {"id": 2, "question": "MATLAB is most commonly used for:", "options": ["Web design", "Numerical computation and visualization", "Game development", "Text editing"], "answers": [1], "explanation": "MATLAB is primarily designed for numerical computation, analysis, and visualization."}, {"id": 3, "question": "In MATLAB, the “LAB” in MATLAB stands for:", "options": ["Labelling", "Laboratory", "Laboratory", "Lab-tech"], "answers": [1, 2], "explanation": "In MATLAB, LAB refers to Laboratory; the PDF contains this answer twice."}, {"id": 4, "question": "Which of these is a valid MATLAB variable name?", "options": ["result_2025", "2025result", "result-2025", "result.2025"], "answers": [0], "explanation": "A valid MATLAB variable name can start with a letter and contain underscores."}, {"id": 5, "question": "MATLAB variable names:", "options": ["Can begin with a space", "Must start with a letter", "Can include % symbol", "Only lowercase letters allowed"], "answers": [1], "explanation": "MATLAB variable names must begin with a letter."}, {"id": 6, "question": "Identify the valid MATLAB variable name from the following", "options": ["matrix_1", "matrix-1", "matrix.1", "1matrix"], "answers": [0], "explanation": "matrix_1 is valid because MATLAB identifiers can contain underscores."}, {"id": 7, "question": "Question 7 is missing from the source PDF.", "options": ["Not available in PDF", "Not available in PDF", "Not available in PDF", "Not available in PDF"], "answers": null, "explanation": "The source PDF contains only the number 7 and no usable question or options."}, {"id": 8, "question": "The default data type in MATLAB is:", "options": ["double", "int", "float", "chat"], "answers": [0], "explanation": "double is MATLAB's default numeric data type."}, {"id": 9, "question": "By default, MATLAB stores numeric values as:", "options": ["double precision", "int32", "float", "logical"], "answers": [0], "explanation": "MATLAB stores ordinary numeric values as double precision by default."}, {"id": 10, "question": "Which MATLAB command shows a variable’s data type?", "options": ["typeof()", "class()", "datatype()", "isType()"], "answers": [1], "explanation": "class() reports the data type or class of a MATLAB value."}, {"id": 11, "question": "length([9 8 7 6 5 4]) returns:", "options": ["4", "6", "5", "Error"], "answers": [1], "explanation": "The vector contains six elements, so length returns 6."}, {"id": 12, "question": "The output of length([5 10 15 20])", "options": ["4", "3", "5", "Error"], "answers": [0], "explanation": "The vector contains four elements, so length returns 4."}, {"id": 13, "question": "The command length('World') in MATLAB returns:", "options": ["4", "5", "6", "Error"], "answers": [1], "explanation": "The word World contains five characters, so length returns 5."}, {"id": 14, "question": "The MATLAB expression M = [2 4; 6 8] creates:", "options": ["2×2 matrix", "4×1 vector", "Row vector", "Error"], "answers": [0], "explanation": "Two rows and two columns form a 2×2 matrix."}, {"id": 15, "question": "x = [1 2 3; 4 5 6] will create a", "options": ["2×3 matrix", "3×2 matrix", "1×6 vector", "Error"], "answers": [0], "explanation": "The semicolon separates two rows, each containing three values."}, {"id": 16, "question": "The MATLAB expression [10 20 30] creates:", "options": ["1×3 row vector", "3×1 column vector", "Matrix", "Error"], "answers": [0], "explanation": "Three values written in one row form a 1×3 row vector."}, {"id": 17, "question": "5:5:25 produces:", "options": ["[5 10 15 20]", "[5 10 15 20 25]", "[10 15 20 25]", "Error"], "answers": [1], "explanation": "The colon expression starts at 5, steps by 5, and includes 25."}, {"id": 18, "question": "8:-3:2 produces:", "options": ["[8 5 2]", "[2 5 8]", "[8 5]", "Error"], "answers": [0], "explanation": "Starting at 8 and subtracting 3 gives 8, 5, 2."}, {"id": 19, "question": "The colon operator 1:2:10 produces", "options": ["1 to 10 with step 2", "2 to 10 with step 1", "1 to 10 with step 1", "1 to 10"], "answers": [0], "explanation": "The middle value 2 is the step size, so the sequence advances from 1 to 10 by 2."}, {"id": 20, "question": "The command to display text or variables in MATLAB is", "options": ["disp", "display", "show", "echo"], "answers": [0], "explanation": "disp is the standard MATLAB command for displaying text or values."}, {"id": 21, "question": "To show the value of a variable x, you can use:", "options": ["disp(x)", "output(x)", "show(x)", "print(x)"], "answers": [0], "explanation": "disp(x) displays the value stored in x."}, {"id": 22, "question": "Which command displays text in MATLAB?", "options": ["disp", "show", "printf", "echo"], "answers": [0], "explanation": "disp displays text in MATLAB."}, {"id": 23, "question": "The break statement in the loops", "options": ["Exits the loop", "Restarts loop", "Pauses execution", "Ends current iteration"], "answers": [0], "explanation": "break immediately exits the current loop."}, {"id": 24, "question": "In MATLAB, break is used to:", "options": ["Exit a loop", "Skip iteration", "Stop MATLAB", "Pause loop"], "answers": [0], "explanation": "break is used to exit a loop."}, {"id": 25, "question": "To skip the rest of a loop iteration and proceed to the next, use:", "options": ["break", "continue", "skip", "pass"], "answers": [1], "explanation": "continue skips the rest of the current iteration and proceeds to the next one."}, {"id": 26, "question": "A water tank is being filled slowly. You want to keep adding 5 liters until the tank reaches 50 liters.\n     The MATLAB command used to execute this task is _____ and _____.", "options": ["while loop and disp command", "switch loop and exe command", "for loop and disp command", "if condition and exe command"], "answers": [0], "explanation": "A while loop repeats the filling action until the target condition is reached."}, {"id": 27, "question": "Which loop continues until a condition is false?", "options": ["for", "while", "switch", "repeat"], "answers": [1], "explanation": "A while loop continues as long as its condition remains true."}, {"id": 28, "question": "The command while count < 10 will:", "options": ["Keep executing until count >= 10", "Run 10 times", "Run indefinitely", "Error"], "answers": [0], "explanation": "The loop continues while count is below 10 and stops when count reaches 10 or more."}, {"id": 29, "question": "To display cubes of numbers from 1 to 4:", "options": ["for i=1:4; disp(i^3); end", "while i<4 disp(i^3)", "for i=1:4; disp(i*i); end", "Error"], "answers": [0], "explanation": "The for loop runs i from 1 through 4 and displays i cubed."}, {"id": 30, "question": "Printing squares of even numbers up to 10 can be done by:", "options": ["for i=2:2:10; disp(i^2); end", "i=2:2:10; disp(i^2)", "while i<=10 disp(i^2)", "Error"], "answers": [0], "explanation": "The step 2 sequence selects even numbers from 2 through 10 and displays their squares."}, {"id": 31, "question": "In order to display the squares of the numbers from 1 to 5 in MATLAB, the valid code is _______.", "options": ["for i = 1:5; disp(i^2); end", "for i = 1:5 disp(i*i+1)", "while i <= 5 disp(i^2)", "if i == 5 disp(i*i)"], "answers": [0], "explanation": "The for loop iterates from 1 to 5 and displays each square."}, {"id": 32, "question": "Repeating a task for fixed number of times uses:", "options": ["for loop", "while loop", "switch", "conditional"], "answers": [0], "explanation": "A for loop is appropriate when the number of iterations is fixed."}, {"id": 33, "question": "A process with unknown iteration count is coded with:", "options": ["for", "while", "switch", "goto"], "answers": [1], "explanation": "A while loop is commonly used when the number of iterations is not known in advance."}, {"id": 34, "question": "If money triples each year, amount=1000; for y=1:2, amount=amount*3; end; results in:", "options": ["2000", "6000", "9000", "3000"], "answers": [2], "explanation": "Starting at 1000 and multiplying by 3 twice gives 9000."}, {"id": 35, "question": "A factory checks every 100 items produced for defects. The MATLAB loop that best automates this\n     repeated inspection process is:", "options": ["for loop", "while loop", "switch loop", "try-case loop"], "answers": [0], "explanation": "A for loop is suitable for a known repeated inspection schedule."}, {"id": 36, "question": "If amount doubles every month for 4 months, starting ₹500:", "options": ["2000", "8000", "16000", "2500"], "answers": [1], "explanation": "Doubling ₹500 four times gives ₹8000."}, {"id": 37, "question": "An investment doubles every year. Calculate the amount after 3 years starting from ₹1000 using the\n     following MATLAB code:\n     amount = 1000;\n     for year = 1:3\n        amount = amount * 2;\n\n     end\n     disp(amount)", "options": ["8000", "4000", "3000", "6000"], "answers": [0], "explanation": "The amount is doubled three times: 1000 → 2000 → 4000 → 8000."}, {"id": 38, "question": "This code snippet prints: for k=2:2:8, disp(k); end → Output:", "options": ["1 2 3 4", "2 4 6 8", "4 6 8 10", "2 4 6"], "answers": [1], "explanation": "The sequence 2:2:8 produces 2, 4, 6, and 8."}, {"id": 39, "question": "For odd days 1:5 print day number:", "options": ["for d=1:5; if mod(d,2)==1, disp(d); end; end", "if odd(d) …", "Error", "while(d<5)"], "answers": [0], "explanation": "The condition mod(d,2)==1 selects the odd day numbers."}, {"id": 40, "question": "A light turns on every even-numbered day for 6 days. Write the output for the following code:\n     for day = 1:6\n        if mod(day, 2) == 0\n           disp(day)\n        end\n     end", "options": ["2 4 6", "1 2 3 4 5 6", "0 2 4 6", "1 3 5"], "answers": [0], "explanation": "The even numbers from 1 through 6 are 2, 4, and 6."}, {"id": 41, "question": "MATLAB function file extension is:", "options": [".m", ".mat", ".exe", ".matlab"], "answers": [0], "explanation": "MATLAB function files normally use the .m extension."}, {"id": 42, "question": "Data files saved with variables use extension:", "options": [".m", ".mat", ".data", ".dat"], "answers": [1], "explanation": "MAT-files use the .mat extension to store MATLAB variables."}, {"id": 43, "question": "MATLAB script file extension is:", "options": [".m", ".mat", ".mlx", ".exe"], "answers": [0], "explanation": "A standard MATLAB script file uses the .m extension."}, {"id": 44, "question": "MATLAB command used to return the number of rows and columns of a matrix A is", "options": ["size(A)", "length(A)", "dim(A)", "rows(A), cols(A)"], "answers": [0], "explanation": "size(A) returns the number of rows and columns of A."}, {"id": 45, "question": "size([1 2; 3 4]) outputs:", "options": ["2 4", "2 2", "4 2", "Error"], "answers": [1], "explanation": "The matrix has two rows and two columns, so size returns 2 2."}, {"id": 46, "question": "Command to get number of matrix elements:", "options": ["size()", "length()", "numel()", "dim()"], "answers": [2], "explanation": "numel() returns the total number of elements in an array."}, {"id": 47, "question": "The symbol used for matrix transpose in MATLAB is", "options": ["^", "~", "`", "#"], "answers": null, "explanation": "The PDF options are corrupted; the correct MATLAB transpose operator is A' (apostrophe), which is not among the supplied options."}, {"id": 48, "question": "The transpose of a matrix A is written as:", "options": ["A'", "A^", "A~", "A`"], "answers": [0], "explanation": "A' is MATLAB's ordinary matrix transpose notation."}, {"id": 49, "question": "Non-conjugate transpose in MATLAB is:", "options": ["A.'", "A'", "A`", "Error"], "answers": [0], "explanation": "A.' performs a non-conjugate transpose."}, {"id": 50, "question": "To produce 6 equally spaced numbers from 0 to 10:", "options": ["linspace(0,10,6)", "0:6:10", "linspace(0,6,10)", "Error"], "answers": [0], "explanation": "linspace(0,10,6) creates six equally spaced values including the endpoints."}, {"id": 51, "question": "The command linspace(0,1,5) gives:", "options": ["5 equally spaced values between 0 and 1", "5 zeros", "5 ones", "Error"], "answers": [0], "explanation": "linspace(0,1,5) creates five equally spaced values from 0 to 1."}, {"id": 52, "question": "linspace(1,2,3) gives:", "options": ["[1 1.5 2]", "[1 2]", "[1 1.25 1.5 1.75 2]", "Error"], "answers": [0], "explanation": "Three equally spaced values from 1 to 2 are 1, 1.5, and 2."}, {"id": 53, "question": "For A=rand(3,5) → size(A) returns:", "options": ["5×3", "15", "3×5", "Error"], "answers": [2], "explanation": "rand(3,5) creates 3 rows and 5 columns."}, {"id": 54, "question": "The output of the MATLAB code\nA = [1, 2, 3; 4, 5, 6; 7, 8, 9; 10, 11, 12]\nsize(A); is", "options": ["A =\n1 2 3\n4 5 6\n7 8 9\n10 11 12", "A =\n1 2 3 4\n5 6 7 8\n9 10 11 12", "ans =\n3 4", "ans =\n4 3"], "answers": [3], "explanation": "A has 4 rows and 3 columns, so size(A) returns 4 3."}, {"id": 55, "question": "A 4×4 identity matrix I has:", "options": ["4 4", "size(I) = 4×4", "16", "Error"], "answers": [1], "explanation": "A 4×4 identity matrix has four rows and four columns."}, {"id": 56, "question": "To convert a 2×6 matrix into a 3×4 matrix, the command is:", "options": ["reshape(A,3,4)", "format(A,3,4)", "resize(A,3,4)", "matrix(A,3,4)"], "answers": [0], "explanation": "reshape(A,3,4) changes the shape to 3 rows and 4 columns without changing the number of elements."}, {"id": 57, "question": "The MATLAB command used to reshape a 3×4 matrix into a 4×3 matrix is", "options": ["reshape(A, 4, 3)", "change(A, 4, 3)", "format(A, 4, 3)", "resize(A, 4, 3)"], "answers": [0], "explanation": "reshape(A,4,3) changes a 3×4 matrix into a 4×3 matrix."}, {"id": 58, "question": "Which MATLAB command will make a column vector from a 4×3 matrix?", "options": ["reshape(A,12,1)", "resize(A,1,12)", "change(A,1,12)", "vectorize(A)"], "answers": [0], "explanation": "reshape(A,12,1) converts the 12 elements into a single column."}, {"id": 59, "question": "The output of det([1 2; 3 4]) is", "options": ["-2", "10", "0", "1"], "answers": [0], "explanation": "For [1 2;3 4], the determinant is 1·4−2·3 = −2."}, {"id": 60, "question": "The determinant of [2 3; 4 5] is:", "options": ["-2", "-2", "2", "1"], "answers": [0, 1], "explanation": "The determinant is 2·5−3·4 = −2; the PDF repeats −2 in A and B."}, {"id": 61, "question": "The value of det([4 7; 2 6]) is:", "options": ["10", "12", "10", "14"], "answers": [0, 2], "explanation": "The determinant is 4·6−7·2 = 10; the PDF repeats 10 in A and C."}, {"id": 62, "question": "In MATLAB, the * operator is used for:", "options": ["Matrix multiplication", "Element-wise multiplication", "Dot product only", "Cross product"], "answers": [0], "explanation": "The * operator performs matrix multiplication."}, {"id": 63, "question": "In artificial intelligence, neural networks involve matrix multiplications between weight and input matrices. The MATLAB command supports this computation is", "options": ["*", ".*", "dot()", "cross()"], "answers": [0], "explanation": "The * operator performs matrix multiplication between compatible matrices."}, {"id": 64, "question": "Element-wise multiplication of two matrices in MATLAB uses:", "options": ["*", ".*", "./", ".+"], "answers": [1], "explanation": "MATLAB uses .* for element-wise multiplication."}, {"id": 65, "question": "A student wants to store the marks of 5 subjects. The MATLAB code used to perform this task is", "options": ["marks = [85 90 78 88 92];", "marks = {85, 90, 78, 88, 92};", "marks = (85 90 78 88 92);", "marks = “85,90,78,88,92”;"], "answers": [0], "explanation": "Square brackets create a numeric row vector containing the five marks."}, {"id": 66, "question": "To store temperatures in an array:", "options": ["temps = [22 25 28]", "temps = {22, 25, 28}", "temps = (22 25 28)", "temps = “22,25,28”"], "answers": [0], "explanation": "Square brackets create a numeric array containing the temperatures."}, {"id": 67, "question": "The correct way to store marks for 4 subjects is:", "options": ["marks = [75 80 90 85]", "marks = \"75 80 90 85\"", "marks = {75,80,90,85}", "marks = (75,80,90,85)"], "answers": [0], "explanation": "Square brackets are the standard way to create a numeric row vector."}, {"id": 68, "question": "length([3 6 9 12 15]) returns:", "options": ["4", "5", "6", "Error"], "answers": [1], "explanation": "The vector has five elements, so length returns 5."}, {"id": 69, "question": "The length of name = 'MATLAB' is:", "options": ["5", "6", "7", "Error"], "answers": [1], "explanation": "MATLAB has six characters, so the string length is 6."}, {"id": 70, "question": "A mobile app stores steps walked each day: steps = [5000 6000 5500 6200];. The command\n     length(steps) will return", "options": ["4", "5000", "6000", "16200"], "answers": [0], "explanation": "The steps vector contains four entries, so length(steps) returns 4."}, {"id": 71, "question": "For vals = [1 4 7 10]; vals(end) returns:", "options": ["1", "4", "7", "10"], "answers": [3], "explanation": "end refers to the final element, which is 10."}, {"id": 72, "question": "A = [10 20 30 40]; A(2) returns:", "options": ["30", "20", "10", "40"], "answers": [1], "explanation": "MATLAB indexing starts at 1, so A(2) is 20."}, {"id": 73, "question": "A gardener records plant heights over 4 weeks: height = [5 7 9 11];. The MATLAB code\n     height(3) will return", "options": ["9", "5", "11", "7"], "answers": [0], "explanation": "The third element of [5 7 9 11] is 9."}, {"id": 74, "question": "MATLAB command to list variables in memory with details:", "options": ["whos", "whoami", "listvars", "viewvars"], "answers": [0], "explanation": "whos lists variables in the workspace with detailed information."}, {"id": 75, "question": "To simply list variable names in MATLAB:", "options": ["who", "whos", "listvars", "displayvars"], "answers": [0], "explanation": "who lists the names of variables in the workspace."}, {"id": 76, "question": "The MATLAB command whos will", "options": ["Displays information about current variables", "Clears all variables", "Creates a new variable", "Displays the value of variables"], "answers": [0], "explanation": "whos displays information such as variable names, sizes, and classes."}, {"id": 77, "question": "Command to remove specific variable x:", "options": ["clear x", "delete x", "remove x", "reset x"], "answers": [0], "explanation": "clear x removes the variable x from the workspace."}, {"id": 78, "question": "Command to remove all figures from memory:", "options": ["clear all", "reset", "close all", "delete all"], "answers": [2], "explanation": "close all closes all open figure windows."}, {"id": 79, "question": "Function to calculate sum of 2 numbers — header:", "options": ["function s = sum2(a,b)", "function = s(a,b)", "function s(a+b)", "sum2(a,b)"], "answers": [0], "explanation": "The function header assigns the sum to output s and accepts a and b."}, {"id": 80, "question": "Function to return both sum and difference of 2 numbers:", "options": ["function [s,d] = sumdiff(a,b)", "function s,d = sumdiff(a,b)", "function sumdiff(a,b)", "function = sumdiff(a,b)"], "answers": [0], "explanation": "Multiple outputs are written in brackets as [s,d] in a MATLAB function header."}, {"id": 81, "question": "The command use to remove all defined variables in MATLAB workspace is", "options": ["clear", "close", "delete all", "reset"], "answers": [0], "explanation": "clear removes the defined variables from the MATLAB workspace."}, {"id": 82, "question": "If temp = 20, code if temp>25 … will:", "options": ["Display “Hot”", "Display “Cool”", "Display “Warm”", "Error"], "answers": [1], "explanation": "Since 20 is not greater than 25, the condition is false and the else branch displays Cool."}, {"id": 83, "question": "For marks = 85; if marks >= 50 disp('Pass'); else disp('Fail'); end, output is:", "options": ["Pass", "Fail", "Error", "None"], "answers": [0], "explanation": "Since 85 is at least 50, the condition is true and Pass is displayed."}, {"id": 84, "question": "A teacher wants to create a function to calculate the average of 3 numbers. The correct function\n     header is", "options": ["function avg = average(a, b,", "b) function = avg(a, b,", "c) function [a, b, c] = avg", "avg(a, b,"], "answers": [0], "explanation": "A MATLAB function header names the output and inputs in the function declaration."}, {"id": 85, "question": "Switch-case with choice='C' and only cases A,B:", "options": ["Case A", "Case B", "Otherwise case runs", "Error"], "answers": [2], "explanation": "With no matching A or B case, the otherwise branch runs."}, {"id": 86, "question": "For choice='A', switch shows:", "options": ["Tea", "Coffee", "Invalid", "Error"], "answers": [0], "explanation": "choice='A' selects the A case, which displays Tea."}, {"id": 87, "question": "If x=12 in if x>10 y=x/2; else y=x+2; end → y = ?", "options": ["14", "6", "10", "2"], "answers": [1], "explanation": "Since 12>10, y is assigned 12/2, which is 6."}, {"id": 88, "question": "A weather app uses this code:\n     if temp > 30\n         disp('Hot');\n     else\n         disp('Cool');\n     end\n     If temp = 32 then display the output.", "options": ["Hot", "Cool", "Warm", "Error"], "answers": [0], "explanation": "Since 32 is greater than 30, the code displays Hot."}, {"id": 89, "question": "For x=8 in if x>=8 y=100; else y=0; end, y =", "options": ["100", "0", "8", "Error"], "answers": [0], "explanation": "The condition 8>=8 is true, so y becomes 100."}, {"id": 90, "question": "A vending machine accepts the following code:\n     choice = 'B';\n     switch choice\n         case 'A'\n            disp('Tea');\n         case 'B'\n            disp('Coffee');\n         otherwise\n            disp('Invalid');\n     end\n     The output for this code is:", "options": ["Coffee", "Tea", "Invalid", "Error"], "answers": [0], "explanation": "choice='B' selects the B case, which displays Coffee."}, {"id": 91, "question": "diff([2 4 6 9]) returns:", "options": ["[2 2 3]", "[4 6 9]", "Error", "None"], "answers": [0], "explanation": "diff subtracts adjacent elements: 4−2=2, 6−4=2, and 9−6=3."}, {"id": 92, "question": "The output of the following code is\n      x = 5;\n      if x > 10\n         y = x * 2;\n      else\n         y = x + 2;\n      end", "options": ["7", "10", "5", "12"], "answers": [0], "explanation": "Since 5 is not greater than 10, the else branch sets y to 7."}, {"id": 93, "question": "The MATLAB command to calculates the differences between adjacent elements of a numeric array\n      function f is:", "options": ["diff(f)", "derive(f)", "d(f)", "deriv(f)"], "answers": [0], "explanation": "diff(f) computes differences between adjacent elements."}, {"id": 94, "question": "The result of diff([10 7 3]) is:", "options": ["[-3 -4]", "[3 4]", "[-3 -1]", "Error"], "answers": [0], "explanation": "The adjacent differences are 7−10=−3 and 3−7=−4."}, {"id": 95, "question": "polyval([1 -3 2], 4) returns:", "options": ["6", "8", "4", "10"], "answers": [0], "explanation": "The polynomial  x²−3x+2 evaluated at 4 is 16−12+2 = 6."}, {"id": 96, "question": "The MATLAB command polyder(p) computes", "options": ["Derivative of polynomial", "Integral of polynomial", "Polynomial product", "Root of polynomial"], "answers": [0], "explanation": "polyder(p) computes the derivative of a polynomial."}, {"id": 97, "question": "The command polyint(p) computes:", "options": ["Derivative", "Integral", "Product", "Roots"], "answers": [1], "explanation": "polyint(p) computes the integral of a polynomial."}, {"id": 98, "question": "To define symbolic variable x", "options": ["syms x", "define x", "symbol x", "sym x"], "answers": [0], "explanation": "syms x declares x as a symbolic variable."}, {"id": 99, "question": "To declare symbols x,y,z:", "options": ["syms x y z", "symbol x y z", "define x,y,z", "sym x,y,z"], "answers": [0], "explanation": "syms x y z declares all three symbols."}, {"id": 100, "question": "sym('a') creates:", "options": ["Symbolic variable 'a'", "Numeric variable 'a'", "String 'a'", "Error"], "answers": [0], "explanation": "sym('a') creates the symbolic variable a."}, {"id": 101, "question": "The output of the following code is\nsyms x\ndiff(exp(-x^2)) is", "options": ["−2x · e^(−x^2)", "2x · e^(−x^2)", "e^(−x^2)", "−x^2 · e^(−x^2)"], "answers": [0], "explanation": "By the chain rule, differentiating exp(−x²) gives −2x·exp(−x²)."}, {"id": 102, "question": "syms x; diff(x^3) →", "options": ["3x", "3*x^2", "x^2", "3x^3"], "answers": [1], "explanation": "The derivative of x³ is 3x²."}, {"id": 103, "question": "Write the output for the following code:\n      syms x;\n      f = x^4 - 4*x^2 + 3;\n      d2f = diff(f,x,2)", "options": ["12𝑥 2 − 8", "4𝑥 3 − 8𝑥", "12x−4", "12𝑥 2 − 4"], "answers": [0], "explanation": "The second derivative of x⁴−4x²+3 is 12x²−8."}, {"id": 104, "question": "diff(sin(x)) returns:", "options": ["cos(x)", "-cos(x)", "-sin(x)", "sin(x)"], "answers": [0], "explanation": "The derivative of sin(x) is cos(x)."}, {"id": 105, "question": "syms y; f=sin(y); diff(f) →", "options": ["-sin(y)", "cos(y)", "-cos(y)", "sin(y)"], "answers": [1], "explanation": "The derivative of sin(y) is cos(y)."}, {"id": 106, "question": "To find the 3rd derivative of f w.r.t x:", "options": ["diff(f,x,3)", "d3(f,x)", "derive(f,3)", "diff3(f)"], "answers": [0], "explanation": "diff(f,x,3) requests the third derivative with respect to x."}, {"id": 107, "question": "The MATLAB command used to find the second derivative of a symbolic function f with respect to\n      x is", "options": ["diff(f,x,2)", "d(f,2)", "second_diff(f)", "d(f,2)"], "answers": [0], "explanation": "diff(f,x,2) requests the second derivative with respect to x."}, {"id": 108, "question": "To differentiate twice:", "options": ["diff(f,2)", "diff2(f)", "deriv(f,2)", "two_diff(f)"], "answers": [0], "explanation": "diff(f,2) computes the second derivative with respect to the default symbolic variable."}, {"id": 109, "question": "Derivative of 5*t^3 + 4*t is:", "options": ["15*t^2 + 4", "10*t^2 + 4", "15*t + 4", "Error"], "answers": [0], "explanation": "The derivative of 5t³+4t is 15t²+4."}, {"id": 110, "question": "diff(x^5, 2) returns:", "options": ["20*x^3", "5*x^4", "10*x^2", "x^3"], "answers": [0], "explanation": "The second derivative of x⁵ is 20x³."}, {"id": 111, "question": "Velocity for s(t)=t^2 is:", "options": ["diff(t^2)", "deriv(t^2)", "velocity(t^2)", "rate(t^2)"], "answers": [0], "explanation": "Velocity is the first derivative of position, so diff(t²) gives 2t."}, {"id": 112, "question": "diff(x^4 - 2*x, 2) returns:", "options": ["12*x^2", "8*x", "4*x", "x^2"], "answers": [0], "explanation": "The second derivative of x⁴−2x is 12x²."}, {"id": 113, "question": "diff(cos(x)) →", "options": ["-sin(x)", "sin(x)", "cos(x)", "-cos(x)"], "answers": [0], "explanation": "The derivative of cos(x) is −sin(x)."}, {"id": 114, "question": "The MATLAB command syms x; f = cos(x); diff(f) returns:", "options": ["- sin(x)", "sin(x)", "cos(x)", "- cos(x)"], "answers": [0], "explanation": "diff(cos(x)) returns −sin(x)."}, {"id": 115, "question": "A car’s position is given by 𝑠(𝑡) = 3𝑡 2 + 2𝑡 + 1. The MATLAB command to find the velocity\n      is", "options": ["diff(3*t^2 + 2*t + 1)", "velocity(3*t^2 + 2*t + 1)", "deriv(3*t^2 + 2*t + 1)", "diff(s(t))"], "answers": [0], "explanation": "Velocity is the derivative of position, so diff(3*t²+2*t+1) is the appropriate command."}, {"id": 116, "question": "The command syms x; f = 1/x; diff(f) gives:", "options": ["-1/x^2", "ln(x)", "x^-1", "1/x^2"], "answers": [0], "explanation": "The derivative of 1/x is −1/x²."}, {"id": 117, "question": "To get acceleration (2nd derivative) from position p(t):", "options": ["diff(p(t),t,2)", "diff(p(t),2)", "acceleration(p)", "polyder(p)"], "answers": [0], "explanation": "Acceleration is the second derivative, so diff(p(t),t,2) is used."}, {"id": 118, "question": "diff(log(x)) =", "options": ["1/x", "ln(x)", "log(x)", "x^-1"], "answers": [0], "explanation": "The derivative of log(x) is 1/x."}, {"id": 119, "question": "A rocket's height is modeled by the equation:\n      ℎ(𝑡) = 5𝑡 3 − 2𝑡 2 + 4𝑡 + 10\n      The MATLAB command correctly calculates the acceleration of the rocket is", "options": ["diff(h(t), t, 2)", "polyval(h, t)", "diff(h(t), 2)", "acceleration(h(t))"], "answers": [0], "explanation": "Acceleration is the second derivative of height, so diff(h(t),t,2) is appropriate."}, {"id": 120, "question": "diff(1/x^3) =", "options": ["-3/x^4", "-1/x^3", "-3/x^2", "3/x^4"], "answers": [0], "explanation": "The derivative of x⁻³ is −3x⁻⁴, which is −3/x⁴."}, {"id": 121, "question": "2nd derivative of x^4 is:", "options": ["12*x^2", "4*x^3", "8*x^2", "x^2"], "answers": [0], "explanation": "Differentiating x⁴ twice gives 12x²."}];
+const STORAGE_KEY = "matlabQuiz121_v1";
+const validTotal = questions.length;
+let state = { current:0, answers:{} };
+
+function loadState(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && typeof saved==="object") state = {...state,...saved};
+  }catch(e){}
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+const $ = id => document.getElementById(id);
+const letters = ["A","B","C","D"];
+
+function counts(){
+  let correct=0, wrong=0, answered=0;
+  questions.forEach(q=>{
+    const a=state.answers[q.id];
+    if(a===undefined) return;
+    answered++;
+    if(!Array.isArray(q.answers)) return;
+    if(q.answers.includes(a)) correct++; else wrong++;
+  });
+  return {correct,wrong,answered};
+}
+function isCodeLike(text){
+  return /(^|\n)\s*(syms|for\s|while\s|if\s|switch\s|choice\s*=|amount\s*=|A\s*=|x\s*=|f\s*=|diff\(|disp\(|polyval\(|reshape\(|linspace\()/i.test(text);
+}
+function render(){
+  const q=questions[state.current];
+  $("qStat").textContent=`${q.id} / ${questions.length}`;
+  $("qBadge").textContent=`Question ${q.id}`;
+  $("qText").textContent=q.question;
+  const code=$("codeBlock");
+  if(isCodeLike(q.question) && q.question.includes("\\n")){
+    // Keep the question itself readable; code remains in the same pre-wrapped question card.
+    code.classList.add("hidden");
+  } else code.classList.add("hidden");
+
+  const opts=$("options"); opts.innerHTML="";
+  const selected=state.answers[q.id];
+  q.options.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.className="option";
+    b.disabled=selected!==undefined;
+    if(selected!==undefined){
+      if(q.answers && q.answers.includes(i)) b.classList.add("correct");
+      if(selected===i && (!q.answers || !q.answers.includes(i))) b.classList.add("wrong");
+    }
+    b.innerHTML=`<span class="letter">${letters[i]}</span><span class="option-text">${escapeHtml(opt)}</span>`;
+    b.addEventListener("click",()=>answer(i));
+    opts.appendChild(b);
+  });
+
+  const fb=$("feedback");
+  fb.className="feedback";
+  if(selected!==undefined){
+    fb.classList.add("show");
+    if(!q.answers){
+      fb.classList.add("info");
+      fb.innerHTML=`<div class="feedback-title">⚠ Source issue</div><p>${escapeHtml(q.explanation)}</p>`;
+      $("statusBadge").textContent="Unavailable";
+    }else if(q.answers.includes(selected)){
+      fb.classList.add("good");
+      const correctText=q.answers.map(i=>`${letters[i]} — ${q.options[i]}`).join(" or ");
+      fb.innerHTML=`<div class="feedback-title">✓ Correct!</div><p><b>Correct Answer:</b> ${escapeHtml(correctText)}</p><p class="explain"><b>Explanation:</b> ${escapeHtml(q.explanation)}</p>`;
+      $("statusBadge").textContent="Correct";
+    }else{
+      fb.classList.add("bad");
+      const correctText=q.answers.map(i=>`${letters[i]} — ${q.options[i]}`).join(" or ");
+      fb.innerHTML=`<div class="feedback-title">✗ Incorrect</div><p><b>Correct Answer:</b> ${escapeHtml(correctText)}</p><p class="explain"><b>Explanation:</b> ${escapeHtml(q.explanation)}</p>`;
+      $("statusBadge").textContent="Incorrect";
+      $("questionCard").classList.remove("shake"); void $("questionCard").offsetWidth; $("questionCard").classList.add("shake");
+    }
+  }else{
+    $("statusBadge").textContent=q.answers===null?"Unavailable":"Unanswered";
+  }
+
+  $("prevBtn").disabled=state.current===0;
+  $("nextBtn").textContent=state.current===questions.length-1?"Finish Quiz →":"Next →";
+
+  const c=counts();
+  $("scoreStat").textContent=c.correct;
+  $("accStat").textContent=c.answered ? `${Math.round(c.correct/c.answered*1000)/10}%` : "—";
+  $("progressText").textContent=`${c.answered} / ${validTotal} questions answered`;
+  const pct=Math.round(c.answered/validTotal*100);
+  $("progressPct").textContent=`${pct}%`;
+  $("progressBar").style.width=`${pct}%`;
+  renderNavigator();
+  saveState();
+}
+function answer(i){
+  const q=questions[state.current];
+  if(state.answers[q.id]!==undefined) return;
+  state.answers[q.id]=i;
+  render();
+}
+function go(delta){
+  state.current=Math.max(0,Math.min(questions.length-1,state.current+delta));
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderNavigator(){
+  const g=$("navGrid"); g.innerHTML="";
+  questions.forEach((q,idx)=>{
+    const b=document.createElement("button");
+    b.className="qnum";
+    b.textContent=q.id;
+    if(idx===state.current)b.classList.add("current");
+    if(!q.answers)b.classList.add("unavailable");
+    const a=state.answers[q.id];
+    if(a!==undefined && q.answers){
+      b.classList.add(q.answers.includes(a)?"correct":"wrong");
+    }
+    b.title=q.answers?`Go to question ${q.id}`:"Unavailable in source PDF";
+    b.addEventListener("click",()=>{state.current=idx;render();window.scrollTo({top:0,behavior:"smooth"})});
+    g.appendChild(b);
+  });
+}
+function finish(){
+  const c=counts();
+  $("quizArea").classList.add("hidden");
+  $("results").classList.add("show");
+  const scoredTotal = questions.filter(q=>Array.isArray(q.answers)).length;
+  $("finalScore").textContent=`${c.correct} / ${scoredTotal}`;
+  $("finalCorrect").textContent=c.correct;
+  $("finalWrong").textContent=c.wrong;
+  $("finalAccuracy").textContent=`${Math.round(c.correct/c.answered*1000)/10}%`;
+  const p=c.correct/c.answered*100;
+  $("performance").textContent=p>=90?"Excellent! Outstanding performance.":p>=75?"Great job! You have a strong understanding.":p>=50?"Good effort! A little more practice will help.":"Keep practicing! Review the explanations and try again.";
+}
+function buildReview(){
+  const r=$("review"); r.classList.toggle("show");
+  if(!r.classList.contains("show")) return;
+  r.innerHTML="<h3>Answer Review</h3>";
+  questions.forEach(q=>{
+    if(!q.answers || state.answers[q.id]===undefined) return;
+    const a=state.answers[q.id], ok=q.answers.includes(a);
+    const d=document.createElement("div"); d.className="review-item";
+    d.innerHTML=`<h4>${q.id}. ${escapeHtml(q.question)}</h4>
+      <p><b>Your answer:</b> ${escapeHtml(letters[a]+" — "+q.options[a])}</p>
+      <p><b>Correct answer:</b> ${escapeHtml(q.answers.map(i=>letters[i]+" — "+q.options[i]).join(" or "))}</p>
+      <p>${ok?"✓ Correct":"✗ Incorrect"} — ${escapeHtml(q.explanation)}</p>`;
+    r.appendChild(d);
+  });
+}
+function restart(){
+  if(confirm("Are you sure you want to restart? Your current progress will be lost.")){
+    state={current:0,answers:{}};
+    localStorage.removeItem(STORAGE_KEY);
+    $("results").classList.remove("show"); $("quizArea").classList.remove("hidden");
+    $("review").classList.remove("show"); render();
+  }
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+$("prevBtn").addEventListener("click",()=>go(-1));
+$("nextBtn").addEventListener("click",()=>state.current===questions.length-1?finish():go(1));
+$("reviewBtn").addEventListener("click",buildReview);
+$("restartBtn").addEventListener("click",restart);
+
+document.addEventListener("keydown",e=>{
+  if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if(e.key==="ArrowLeft") go(-1);
+  if(e.key==="ArrowRight") state.current===questions.length-1?finish():go(1);
+  const map={a:0,b:1,c:2,d:3};
+  if(map[e.key.toLowerCase()]!==undefined && state.answers[questions[state.current].id]===undefined) answer(map[e.key.toLowerCase()]);
+});
+loadState();
+state.current=Math.max(0,Math.min(questions.length-1,Number(state.current)||0));
+render();
+</script>
+</body>
+</html>
